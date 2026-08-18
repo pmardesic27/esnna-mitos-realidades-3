@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ruleta — Mito o Realidad: ESNNA</title>
+<style>
+  :root{
+    --principal:#E8630C;
+    --acento:#FFB84D;
+    --fondo:#FFF4E8;
+    --texto:#1F1A17;
+    --verde:#2E8B57;
+    --rojo:#B3261E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Arial, sans-serif;
+    background:var(--fondo);
+    color:var(--texto);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 16px 60px;
+  }
+  h1{
+    font-size:26px;
+    margin:4px 0 2px;
+    text-align:center;
+  }
+  .subtitle{
+    font-size:14px;
+    color:#5c4a3a;
+    margin-bottom:18px;
+    text-align:center;
+    max-width:520px;
+  }
+  .layout{
+    display:flex;
+    gap:36px;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:flex-start;
+    width:100%;
+    max-width:980px;
+  }
+  .wheel-col{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .wheel-wrap{
+    position:relative;
+    width:360px;
+    height:360px;
+  }
+  .pointer{
+    position:absolute;
+    top:-14px;
+    left:50%;
+    transform:translateX(-50%);
+    width:0; height:0;
+    border-left:16px solid transparent;
+    border-right:16px solid transparent;
+    border-top:26px solid var(--rojo);
+    z-index:5;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));
+  }
+  canvas{
+    border-radius:50%;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+    background:white;
+  }
+  #wheel{
+    transition: transform 4.5s cubic-bezier(.17,.67,.12,1);
+  }
+  .hub{
+    position:absolute;
+    top:50%; left:50%;
+    width:56px;height:56px;
+    background:var(--principal);
+    border:4px solid white;
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    z-index:4;
+    box-shadow:0 2px 6px rgba(0,0,0,.3);
+  }
+  button{
+    font-family:inherit;
+    font-weight:700;
+    font-size:16px;
+    border:none;
+    border-radius:10px;
+    padding:12px 26px;
+    cursor:pointer;
+    margin-top:18px;
+    background:var(--principal);
+    color:white;
+    box-shadow:0 3px 0 #a8480a;
+  }
+  button:active{ transform:translateY(2px); box-shadow:0 1px 0 #a8480a; }
+  button:disabled{ opacity:.5; cursor:not-allowed; }
+  .counter{
+    margin-top:14px;
+    font-size:15px;
+    font-weight:700;
+    background:white;
+    border:2px solid var(--principal);
+    border-radius:20px;
+    padding:6px 18px;
+  }
+  .counter span{ color:var(--principal); }
+
+  .card-col{
+    width:420px;
+    max-width:100%;
+  }
+  .card{
+    background:white;
+    border-radius:16px;
+    padding:22px 24px;
+    box-shadow:0 4px 14px rgba(0,0,0,.15);
+    min-height:260px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .card .placeholder{
+    text-align:center;
+    color:#8a7460;
+    font-size:15px;
+  }
+  .myth-number{
+    font-size:12px;
+    font-weight:700;
+    color:var(--principal);
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .myth-phrase{
+    font-size:20px;
+    font-weight:700;
+    line-height:1.3;
+    margin-bottom:16px;
+  }
+  .verdict-btns{
+    display:flex;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .verdict-btns button{
+    flex:1;
+    margin-top:0;
+    font-size:14px;
+    padding:10px 8px;
+  }
+  .btn-mito{ background:var(--rojo); box-shadow:0 3px 0 #7d1a15; }
+  .btn-realidad{ background:var(--verde); box-shadow:0 3px 0 #1e5c3a; }
+  .reveal{
+    display:none;
+    border-radius:10px;
+    padding:14px 16px;
+    font-size:14px;
+    line-height:1.5;
+  }
+  .reveal.show{ display:block; animation:fade .3s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+  .reveal-label{
+    display:inline-block;
+    font-weight:800;
+    font-size:13px;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    padding:3px 10px;
+    border-radius:6px;
+    margin-bottom:8px;
+    color:white;
+    background:var(--rojo);
+  }
+  .mark-btn{
+    width:100%;
+    margin-top:14px;
+    background:var(--verde);
+    box-shadow:0 3px 0 #1e5c3a;
+  }
+  .mark-btn:disabled{ background:#999; box-shadow:none; }
+  footer{
+    margin-top:34px;
+    font-size:11px;
+    color:#8a7460;
+    text-align:center;
+    max-width:560px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🎡 Mito o Realidad</h1>
+<div class="subtitle">Explotación Sexual de Niñas, Niños y Adolescentes (ESNNA) — Girar, discutir en grupo y descubrir la verdad detrás de cada frase.</div>
+
+<div class="layout">
+  <div class="wheel-col">
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <div class="hub"></div>
+      <canvas id="wheel" width="360" height="360"></canvas>
+    </div>
+    <button id="spinBtn">Girar la ruleta</button>
+    <div class="counter">✅ Correctas: <span id="correctCount">0</span> · ❌ Incorrectas: <span id="incorrectCount">0</span> · <span id="count">0</span>/<span id="total">21</span></div>
+  </div>
+
+  <div class="card-col">
+    <div class="card" id="card">
+      <div class="placeholder">Gira la ruleta para que aparezca la primera frase. Como grupo, decidan si creen que es un <b>mito</b> o una <b>realidad</b> antes de revelar la respuesta.</div>
+    </div>
+  </div>
+</div>
+
+<footer>Fuentes: IIN-OEA (2024) · ECPAT International (2025) · Defensoría de la Niñez (2025) · Marco de Acción contra la ESNNA 2024-2032 · Save the Children</footer>
+
+<script>
+const myths = [
+  {phrase:"Se prostituyen porque quieren", verdict:"MITO", explain:"No existe consentimiento válido antes de los 18 años. La responsabilidad es siempre del adulto explotador, nunca de la víctima."},
+  {phrase:"Es un trabajo como otro", verdict:"MITO", explain:"Es una forma de violencia y vulneración grave de derechos, no un oficio ni una elección laboral."},
+  {phrase:"Solo ocurre en la pobreza", verdict:"MITO", explain:"Ocurre en todos los niveles socioeconómicos; la vulnerabilidad no depende solo del dinero."},
+  {phrase:"El explotador es un desconocido", verdict:"MITO", explain:"La mayoría de los agresores son personas cercanas al entorno de la víctima: familiares, conocidos o figuras de confianza."},
+  {phrase:"Si recibe dinero no es víctima", verdict:"MITO", explain:"El intercambio de dinero o bienes es justamente lo que define la explotación, no lo que la descarta."},
+  {phrase:"Si vuelve, es porque le gusta", verdict:"MITO", explain:"El regreso suele deberse a manipulación, dependencia emocional o falta de alternativas, no a que 'le guste'."},
+  {phrase:"Sin denuncia no hay nada que hacer", verdict:"MITO", explain:"Existe deber de reporte aunque no haya una denuncia formal presentada."},
+  {phrase:"Las víctimas exageran", verdict:"MITO", explain:"Los relatos deben creerse y acogerse, no cuestionarse ni minimizarse."},
+  {phrase:"Siempre incluye adultos", verdict:"MITO", explain:"También puede darse explotación entre pares adolescentes."},
+  {phrase:"El amor no tiene edad", verdict:"MITO", explain:"Es una forma de manipulación y grooming; no existe un 'amor' válido cuando hay desequilibrio de edad y poder."},
+  {phrase:"Puede ocurrir tanto en el mundo físico como en el entorno digital", verdict:"REALIDAD", explain:"El entorno online es tan real como el presencial; ambos requieren la misma atención y respuesta."},
+  {phrase:"El consentimiento de una persona menor de 18 años no exime de responsabilidad al adulto", verdict:"REALIDAD", explain:"La ley protege a los NNA precisamente porque no pueden dar un consentimiento válido en estas situaciones."},
+  {phrase:"Muchas víctimas no logran reconocerse a sí mismas como tales debido a la manipulación del agresor", verdict:"REALIDAD", explain:"La manipulación (grooming) puede hacer que la víctima no perciba lo que vive como explotación."},
+  {phrase:"En la mayoría de los casos, el agresor es alguien cercano al entorno de la víctima", verdict:"REALIDAD", explain:"Suelen ser familiares, conocidos o figuras de confianza, no desconocidos."},
+  {phrase:"El explotador puede usar redes sociales y plataformas digitales para captar a sus víctimas", verdict:"REALIDAD", explain:"Las plataformas digitales son hoy un canal habitual de captación y contacto con víctimas."},
+  {phrase:"Todo adulto tiene el deber de reportar una sospecha, aunque no exista una denuncia formal", verdict:"REALIDAD", explain:"El deber de reporte existe independientemente de que haya o no una denuncia formal presentada."},
+  {phrase:"Escuchar y creer el relato de un niño, niña o adolescente es un primer paso fundamental de protección", verdict:"REALIDAD", explain:"Creer el relato de un NNA es la base para activar la protección y evitar la revictimización."},
+  {phrase:"Enfrentar la ESNNA es responsabilidad de toda la comunidad, no solo del sistema judicial", verdict:"REALIDAD", explain:"La respuesta requiere articulación entre salud, educación, justicia y comunidad."},
+  {phrase:"La prevención efectiva incluye educación en autocuidado, límites y uso seguro de tecnología desde edades tempranas", verdict:"REALIDAD", explain:"Trabajar el autocuidado y el uso seguro de tecnología desde temprano es clave en la prevención."},
+  {phrase:"Puede afectar a niños, niñas y adolescentes de cualquier género", verdict:"REALIDAD", explain:"La ESNNA puede afectar a NNA de cualquier género, no solo a niñas."},
+];
+
+const total = myths.length;
+let usedIdx = [];
+let currentIdx = null;
+let correctas = 0;
+let incorrectas = 0;
+
+document.getElementById('total').textContent = total;
+
+const canvas = document.getElementById('wheel');
+const ctx = canvas.getContext('2d');
+const cx = 180, cy = 180, r = 172;
+const colorA = '#E8630C';
+const colorB = '#FFB84D';
+
+function drawWheel(){
+  ctx.clearRect(0,0,360,360);
+  const slice = (2*Math.PI)/total;
+  for(let i=0;i<total;i++){
+    const start = i*slice - Math.PI/2;
+    const end = start + slice;
+    const retired = usedIdx.includes(i);
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,end);
+    ctx.closePath();
+    ctx.fillStyle = retired ? '#E4DCD2' : (i%2===0 ? colorA : colorB);
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // number label / retired mark
+    const mid = start + slice/2;
+    const tx = cx + Math.cos(mid) * (r*0.72);
+    const ty = cy + Math.sin(mid) * (r*0.72);
+    ctx.save();
+    ctx.translate(tx,ty);
+    ctx.rotate(mid + Math.PI/2);
+    if(retired){
+      ctx.fillStyle = '#A89A8A';
+      ctx.font = 'bold 15px Segoe UI, Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✓', 0, 0);
+    } else {
+      ctx.fillStyle = i%2===0 ? 'white' : '#1F1A17';
+      ctx.font = 'bold 15px Segoe UI, Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((i+1).toString(), 0, 0);
+    }
+    ctx.restore();
+  }
+}
+drawWheel();
+
+let currentRotation = 0;
+const spinBtn = document.getElementById('spinBtn');
+
+spinBtn.addEventListener('click', () => {
+  if(usedIdx.length >= total){
+    return;
+  }
+  spinBtn.disabled = true;
+
+  // pick a random unused index
+  let idx;
+  do { idx = Math.floor(Math.random()*total); } while(usedIdx.includes(idx));
+  currentIdx = idx;
+
+  const slice = 360/total;
+  // target angle so that the chosen slice center lands under the pointer (top, 0deg)
+  const targetSliceCenter = idx*slice + slice/2;
+  const extraSpins = 3*360;
+  const finalRotation = currentRotation + extraSpins + (360 - targetSliceCenter) - (currentRotation % 360);
+
+  currentRotation = finalRotation;
+  canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+  setTimeout(() => {
+    showCard(idx);
+  }, 4600);
+});
+
+function showCard(idx){
+  const m = myths[idx];
+  const card = document.getElementById('card');
+  card.innerHTML = `
+    <div class="myth-number">Frase N.º ${idx+1}</div>
+    <div class="myth-phrase">"${m.phrase}"</div>
+    <div class="verdict-btns">
+      <button class="btn-mito" onclick="reveal(${idx}, 'MITO')">Creemos que es MITO</button>
+      <button class="btn-realidad" onclick="reveal(${idx}, 'REALIDAD')">Creemos que es REALIDAD</button>
+    </div>
+    <div class="reveal" id="revealBox">
+      <span class="reveal-label" id="revealLabel">${m.verdict}</span>
+      <div>${m.explain}</div>
+      <button class="mark-btn" id="continueBtn" onclick="continuar(${idx})">Continuar</button>
+    </div>
+  `;
+}
+
+function reveal(idx, guess){
+  const m = myths[idx];
+  const esCorrecta = guess === m.verdict;
+  const label = document.getElementById('revealLabel');
+  label.textContent = `${m.verdict} — ${esCorrecta ? 'Respuesta correcta' : 'Respuesta incorrecta'}`;
+  label.style.background = esCorrecta ? 'var(--verde)' : 'var(--rojo)';
+  document.getElementById('revealBox').classList.add('show');
+  document.querySelectorAll('.verdict-btns button').forEach(b => b.disabled = true);
+
+  if(esCorrecta) correctas++; else incorrectas++;
+  document.getElementById('correctCount').textContent = correctas;
+  document.getElementById('incorrectCount').textContent = incorrectas;
+}
+
+function continuar(idx){
+  if(usedIdx.includes(idx)) return;
+  usedIdx.push(idx);
+  document.getElementById('count').textContent = usedIdx.length;
+  drawWheel();
+  spinBtn.disabled = false;
+
+  if(usedIdx.length >= total){
+    setTimeout(() => {
+      document.getElementById('card').innerHTML = `<div class="placeholder" style="font-size:18px;font-weight:700;color:#2E8B57;">🎉 ¡Juego completado! Correctas: ${correctas} · Incorrectas: ${incorrectas} de ${total}.</div>`;
+      spinBtn.disabled = true;
+      spinBtn.textContent = 'Juego completado';
+    }, 400);
+  }
+}
+</script>
+</body>
+</html>
